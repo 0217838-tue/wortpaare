@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>Wortpaare</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="preload" href="fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/*
+VOICE: спокойный профессиональный инструмент, как отчёт «Конкурентный анализ».
+IDEA: строгая таблица на графитовом фоне; читаемая строка подсвечивается лаймовой рамкой со свечением.
+PICTURE: сама таблица DE | RU с номерами строк в лаймовых рамках.
+COLOUR and TYPE: графит #0b0d10, ячейки #1f2328→#16191d, акцент лайм #9be22d; Inter (вшит, работает офлайн).
+LAYOUT: шапка с выбором списка, таблица, плеер закреплён внизу у большого пальца.
+*/
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{--lime:#9be22d;--ink:#fff;--txt:#e9ecef;--muted:#b9bec4;--dim:#8f969e;--line:#33383e;--line2:#3a414a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:#060708}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+background:radial-gradient(ellipse at 50% 0%,#1c2128 0%,#0b0d10 60%,#060708 100%) fixed}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+header{padding:calc(env(safe-area-inset-top) + 16px) 16px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.4px;line-height:1}
+h1 span{color:var(--lime)}
+.gear{width:48px;height:48px;border-radius:12px;border:1px solid var(--line2);background:rgba(30,34,40,.7);display:grid;place-items:center;color:var(--txt)}
+.listsel{margin-top:16px;width:100%;min-height:64px;display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:12px;border:1px solid var(--line2);background:rgba(30,34,40,.7);text-align:left}
+.listsel .t{flex:1}
+.listsel small{display:block;font-size:12.5px;color:var(--dim);letter-spacing:.3px}
+.listsel b{display:block;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border:1px solid rgba(155,226,45,.55);border-radius:999px;background:rgba(155,226,45,.08);font-size:14px;font-weight:600}
+main{padding:16px 12px calc(160px + env(safe-area-inset-bottom))}
+.table{border:1.5px solid #4a4f55;border-radius:16px;padding:10px;background:rgba(18,21,25,.85);box-shadow:0 0 40px rgba(0,0,0,.6)}
+.row{display:grid;grid-template-columns:30px minmax(0,1.12fr) minmax(0,1fr);gap:7px;align-items:stretch}
+.rows{display:flex;flex-direction:column;gap:7px}
+.head .c{min-height:44px;background:linear-gradient(180deg,#2a3038,#1d2127);border-color:#4a5058;font-size:15px;font-weight:700;letter-spacing:.6px;justify-content:flex-start}
+.head .c em{font-style:normal;color:var(--lime);margin-right:6px}
+.sep{height:2px;margin:12px 4px;border-radius:2px;background:linear-gradient(90deg,rgba(155,226,45,0),rgba(155,226,45,.9) 25%,rgba(155,226,45,.9) 75%,rgba(155,226,45,0));box-shadow:0 0 12px rgba(155,226,45,.45)}
+.num{font-style:normal;font-size:13px;font-weight:700;color:var(--lime);width:30px;height:30px;border:1px solid rgba(155,226,45,.5);border-radius:8px;display:flex;align-items:center;justify-content:center;align-self:center}
+.c{background:linear-gradient(180deg,#1f2328,#16191d);border:1px solid var(--line);border-radius:8px;min-height:56px;display:flex;align-items:center;padding:9px 12px;transition:border-color .2s,box-shadow .2s,background .2s}
+.c .w{font-size:17px;font-weight:600;line-height:1.28;color:var(--ink);overflow-wrap:break-word;hyphens:auto}
+.hl{font-weight:800}.hl-red{color:#ff6b6b}.hl-green{color:#9be22d}.hl-blue{color:#6aa7ff}.hl-orange{color:#ffa24a}.hl-yellow{color:#ffd84a}.hl-purple{color:#c792ff}
+.hideRu .c.ru:not(.peek) .hl{color:transparent}
+.c .tr{display:inline;margin-left:7px;font-size:15px;font-weight:500;color:#c8f08a;white-space:normal}
+.c.ru .w{font-weight:400;color:var(--txt)}
+.c.long .w{font-size:15px}
+.rows .c{cursor:pointer}
+.row.on .c{border:1.5px solid var(--lime);background:linear-gradient(180deg,#232b1c,#171c14);box-shadow:0 0 18px rgba(155,226,45,.25),inset 0 0 18px rgba(155,226,45,.07)}
+.row.on .num{background:var(--lime);color:#0b0d10}
+.c.speaking .w{color:#d9ffa6}
+.hideRu .c.ru:not(.peek) .w{color:transparent;text-shadow:0 0 10px rgba(233,236,239,.55)}
+.empty{padding:34px 14px;text-align:center;color:var(--muted)}
+.empty b{color:var(--ink);display:block;font-size:19px;margin-bottom:6px}
+/* player */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#11151a;border-top:2px solid var(--lime);box-shadow:0 -10px 30px rgba(0,0,0,.5);padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.status{font-size:13px;color:var(--dim);margin:0 2px 8px;display:flex;justify-content:space-between;gap:8px}
+.status b{color:var(--lime);font-weight:700}
+.prow{display:flex;gap:8px;align-items:center}
+.play{flex:1;min-height:54px;border-radius:10px;border:0;background:var(--lime);color:#0b0d10;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.play.stop{background:#3a1f22;color:#ff8a8a;border:1px solid #6b2c31}
+.chip{width:54px;height:54px;border-radius:10px;border:1px solid var(--line2);background:#262c33;color:var(--txt);display:grid;place-items:center}
+.chip[aria-pressed=true]{border-color:var(--lime);background:#1c2516;color:var(--lime);box-shadow:0 0 12px rgba(155,226,45,.2)}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.panel{width:100%;max-height:88vh;overflow:auto;background:#161b21;border:1px solid var(--line2);border-bottom:0;border-radius:16px 16px 0 0;padding:20px 16px calc(22px + env(safe-area-inset-bottom));color:var(--txt)}
+.panel h2{margin:0 0 4px;font-size:22px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #3a4048}
+.panel h2 span{color:var(--lime)}
+.close{width:44px;height:44px;border-radius:10px;border:1px solid var(--line2);background:#262c33;display:grid;place-items:center;color:var(--txt)}
+.sec{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:15px;font-weight:700;color:var(--ink)}
+.sec .num{width:26px;height:26px;font-size:12px}
+.litems{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.litem{display:flex;gap:7px}
+.litem button.pick{flex:1;min-height:58px;text-align:left;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:linear-gradient(180deg,#1f2328,#16191d)}
+.litem button.pick b{display:block;font-weight:600;color:var(--ink)}
+.litem button.pick small{display:block;color:var(--dim);font-size:13px}
+.litem button.pick.cur{border:1.5px solid var(--lime);background:linear-gradient(180deg,#232b1c,#171c14);box-shadow:0 0 18px rgba(155,226,45,.2)}
+.litem .del{width:52px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--dim);display:grid;place-items:center}
+.litem .del.armed{background:#3a1f22;color:#ff8a8a;border-color:#6b2c31}
+.btn{width:100%;min-height:50px;border-radius:10px;border:1px solid var(--line2);background:#262c33;color:var(--txt);font-weight:700;margin-top:10px;position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn.p{background:var(--lime);border-color:var(--lime);color:#0b0d10}
+.btn input{position:absolute;inset:0;opacity:0}
+.panel select{width:100%;min-height:48px;border-radius:9px;border:1px solid #343a42;background:#0e1115;color:#fff;padding:0 10px;font-size:16px}
+.panel select:focus{outline:2px solid var(--lime);border-color:var(--lime)}
+.set{display:flex;justify-content:space-between;margin:16px 0 4px;color:var(--muted);font-size:14px;font-weight:600}
+.set b{color:var(--lime)}
+.panel input[type=range]{width:100%;accent-color:var(--lime);height:30px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:46px;border-radius:9px;border:1px solid #343a42;background:#0e1115;color:#d6dbe0;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{border-color:var(--lime);background:#1c2516;color:#fff}
+.note{display:flex;gap:12px;margin-top:20px;border:1px solid #3a3f45;border-radius:10px;padding:14px;background:rgba(30,34,40,.7);font-size:14px;line-height:1.5;color:#d6dbe0}
+.note svg{color:var(--lime);width:24px;height:24px}
+.note b{color:#fff}
+.tin{display:block;width:100%;margin-top:8px;background:#0e1115;border:1px solid #343a42;border-radius:9px;color:#fff;padding:11px 12px;font-size:16px;font-family:inherit;resize:vertical}
+.tin:focus{outline:2px solid var(--lime);border-color:var(--lime)}
+.hint{font-size:13px;color:var(--dim);margin:8px 2px 0}
+.toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:var(--lime);color:#0b0d10;font-weight:700;padding:10px 16px;border-radius:10px;max-width:90vw;text-align:center}
+@media(min-width:700px){header,main{max-width:860px;margin:0 auto}h1{font-size:34px}.c .w{font-size:19px}.panel{max-width:600px;margin:0 auto;border-radius:16px;border-bottom:1px solid var(--line2)}.sheet{align-items:center;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>DEUTSCH <span>OFFLINE</span></h1>
+    <button class="gear" id="openSet" aria-label="Настройки голоса"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </div>
+  <button class="listsel" id="openLists" aria-label="Выбрать список">
+    <span class="t"><small>Список</small><b id="curName">Списки</b></span>
+    <span class="pill" id="curCount">0</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+</header>
+<main>
+  <section class="table" id="board" aria-label="Карточки слов">
+    <div class="row head"><span></span><div class="c"><em>DE</em>Deutsch</div><div class="c"><em>RU</em>Перевод</div></div>
+    <div class="sep"></div>
+    <div class="rows" id="rows"></div>
+  </section>
+</main>
+
+<div class="player">
+  <div class="status"><span id="status">Нажмите строку, чтобы услышать её</span><b id="pos"></b></div>
+  <div class="prow">
+    <button class="play" id="play"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M7 5l12 7-12 7z"/></svg><span>Слушать</span></button>
+    <button class="chip" id="hide" aria-pressed="false" aria-label="Скрыть перевод" title="Скрыть перевод"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="chip" id="loop" aria-pressed="false" aria-label="По кругу" title="По кругу"><svg class="i" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 014-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 01-4 4H4"/></svg></button>
+    <button class="chip" id="shuf" aria-pressed="false" aria-label="Вперемешку" title="Вперемешку"><svg class="i" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+  </div>
+</div>
+
+<div class="sheet" id="listsSheet" hidden>
+  <div class="panel">
+    <h2><span style="color:#fff">Мои <span>списки</span></span><button class="close" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+    <div class="litems" id="listItems"></div>
+    <button class="btn p"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg> Загрузить файл из редактора<input type="file" id="file" accept=".json,application/json,text/plain"></button>
+    <div class="note"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z"/></svg><div>Списки создаются в редакторе на ноутбуке. Перенести на телефон: <b>отсканировать QR-код</b> камерой или <b>загрузить файл</b>, отправленный себе (Telegram, почта, Google Drive). Список с тем же именем обновляется.</div></div>
+  </div>
+</div>
+
+<div class="sheet" id="setSheet" hidden>
+  <div class="panel">
+    <h2><span style="color:#fff">Настройки <span>голоса</span></span><button class="close" data-close aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+    <div class="sec"><em class="num">1</em>Порядок чтения</div>
+    <div class="seg" id="order">
+      <button data-v="de-ru">DE → RU</button><button data-v="ru-de">RU → DE</button><button data-v="de">только DE</button>
+    </div>
+    <div class="sec"><em class="num">2</em>Голоса</div>
+    <label class="set" for="vde">Немецкий</label>
+    <select id="vde"></select>
+    <button class="btn" data-test="de"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M7 5l12 7-12 7z"/></svg> Проверить немецкий голос</button>
+    <label class="set" for="vru">Русский</label>
+    <select id="vru"></select>
+    <button class="btn" data-test="ru"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M7 5l12 7-12 7z"/></svg> Проверить русский голос</button>
+    <div class="sec"><em class="num">3</em>Темп</div>
+    <label class="set" for="rate">Скорость <b id="rateV"></b></label>
+    <input type="range" id="rate" min="0.6" max="1.3" step="0.05">
+    <label class="set" for="pitch">Высота голоса <b id="pitchV"></b></label>
+    <input type="range" id="pitch" min="0.8" max="1.3" step="0.05">
+    <label class="set" for="gap">Пауза между словами <b id="gapV"></b></label>
+    <input type="range" id="gap" min="0.3" max="4" step="0.1">
+    <label class="set" for="rep">Повторов каждой строки</label>
+    <select id="rep"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+    <div class="note"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z"/></svg><div><b>Без интернета и мягким женским голосом:</b> Настройки Android → Специальные возможности (или Система → Язык и ввод) → Синтез речи → Google → ⚙ → Установка голосовых данных → <b>Немецкий</b> и <b>Русский</b> → скачать. Там же выберите женский голос (обычно «Голос II» или «III»), затем нажмите «Проверить».</div></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const K = "wp-offline-v1";
+const synth = window.speechSynthesis || null;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MARK = /\{(?:(red|green|blue|orange|yellow|purple):)?([^{}]+)\}/g;
+const plain = s => String(s || "").replace(MARK, "$2");
+const fmt = (s, def) => esc(s).replace(MARK, (m, c, t) => `<span class="hl hl-${c || def}">${t}</span>`);
+const DEMO = {id:"demo",name:"Пример: A1",updated:0,rows:[
+  {de:"schon",ru:"уже"},{de:"aber",ru:"но"},{de:"bitte",ru:"пожалуйста"},{de:"jeden Tag",ru:"каждый день"},
+  {de:"sprechen",ru:"разговаривать"},{de:"Ich verstehe das nicht.",ru:"Я этого не понимаю."},
+  {de:"Können Sie das bitte wiederholen?",ru:"Не могли бы вы повторить?"}]};
+
+let st = load();
+function load(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(K)) } catch(e) {}
+  s = s && Array.isArray(s.lists) ? s : {lists:[DEMO], cur:"demo"};
+  s.opt = Object.assign({order:"de-ru", vde:"", vru:"", rate:0.9, pitch:1.05, gap:1.4, rep:1, hide:false, loop:false, shuf:false}, s.opt || {});
+  return s;
+}
+function save(){ try { localStorage.setItem(K, JSON.stringify(st)) } catch(e) { toast("Память телефона переполнена") } }
+const curList = () => st.lists.find(l => l.id === st.cur) || st.lists[0] || null;
+
+let tT;
+function toast(t){ const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(tT); tT = setTimeout(() => e.hidden = true, 2800) }
+
+/* ---------- render ---------- */
+function render(){
+  const L = curList();
+  $("curName").textContent = L ? L.name : "Нет списков";
+  $("curCount").textContent = L ? `${L.rows.length} строк` : "0";
+  $("board").classList.toggle("hideRu", st.opt.hide);
+  if (!L || !L.rows.length) {
+    $("rows").innerHTML = '<div class="empty"><b>Список пуст</b>Загрузите списки из редактора: «Списки» → «Загрузить файл» или отсканируйте QR-код.</div>';
+    return;
+  }
+  $("rows").innerHTML = L.rows.map((r, i) => {
+    const longDe = plain(r.de).length > 28 ? " long" : "", longRu = (r.ru || "").length > 28 ? " long" : "";
+    return `<div class="row" id="r${i}"><em class="num">${i + 1}</em><div class="c${longDe}" data-i="${i}" data-k="de"><span class="w" lang="de">${fmt(r.de, "green")}${r.tr ? `<span class="tr" data-tr>[${esc(r.tr)}]</span>` : ""}</span></div><div class="c ru${longRu}" data-i="${i}" data-k="ru"><span class="w" lang="ru">${fmt(r.ru, "red")}</span></div></div>`;
+  }).join("");
+}
+function renderLists(){
+  const ls = [...st.lists].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  $("listItems").innerHTML = ls.length ? ls.map(l => `<div class="litem"><button class="pick${l.id === st.cur ? " cur" : ""}" data-pick="${esc(l.id)}"><b>${esc(l.name)}</b><small>${l.rows.length} строк${l.updated ? " · " + new Date(l.updated).toLocaleDateString("ru-RU") : ""}</small></button><button class="del" data-delete="${esc(l.id)}" aria-label="Удалить список"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join("") : '<p class="help">Пока нет ни одного списка.</p>';
+}
+function syncControls(){
+  const o = st.opt;
+  document.querySelectorAll("#order button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === o.order));
+  $("rate").value = o.rate; $("rateV").textContent = o.rate.toFixed(2).replace(/0$/, "");
+  $("pitch").value = o.pitch; $("pitchV").textContent = o.pitch.toFixed(2).replace(/0$/, "");
+  $("gap").value = o.gap; $("gapV").textContent = o.gap.toFixed(1) + " с";
+  $("rep").value = o.rep;
+  $("hide").setAttribute("aria-pressed", o.hide); $("loop").setAttribute("aria-pressed", o.loop); $("shuf").setAttribute("aria-pressed", o.shuf);
+}
+
+/* ---------- voices ---------- */
+function voicesFor(lang){ return synth ? synth.getVoices().filter(v => v.lang.replace("_", "-").toLowerCase().startsWith(lang)) : [] }
+function vLabel(v){ return (v.localService ? "📱 " : "☁ ") + v.name.replace(/^(Google|Microsoft)\s*/, "") }
+function fillVoices(){
+  for (const [lang, sel, key] of [["de", $("vde"), "vde"], ["ru", $("vru"), "vru"]]) {
+    const vs = voicesFor(lang);
+    vs.sort((a, b) => (b.localService - a.localService));
+    sel.innerHTML = '<option value="">Голос по умолчанию в Android</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(vLabel(v))}</option>`).join("");
+    sel.value = vs.some(v => v.voiceURI === st.opt[key]) ? st.opt[key] : "";
+  }
+}
+function speak(text, lang){
+  return new Promise(res => {
+    if (!synth) { toast("Синтез речи недоступен в этом браузере"); return res() }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === "de" ? "de-DE" : "ru-RU";
+    u.rate = st.opt.rate; u.pitch = st.opt.pitch;
+    const want = st.opt[lang === "de" ? "vde" : "vru"];
+    const v = want && synth.getVoices().find(x => x.voiceURI === want);
+    if (v) u.voice = v;
+    let done = false; const fin = () => { if (!done) { done = true; clearTimeout(guard); res() } };
+    u.onend = fin; u.onerror = fin;
+    const guard = setTimeout(fin, 4000 + text.length * 180);
+    synth.speak(u);
+  });
+}
+
+/* ---------- playback ---------- */
+let run = 0, playing = false, wake = null;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function clearMarks(){ document.querySelectorAll(".row.on").forEach(e => e.classList.remove("on")); document.querySelectorAll(".speaking,.peek").forEach(e => e.classList.remove("speaking", "peek")) }
+async function lock(on){
+  try {
+    if (on && "wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null) }
+    if (!on && wake) { await wake.release(); wake = null }
+  } catch(e) {}
+}
+function setPlaying(p){ playing = p; $("play").querySelector("span").textContent = p ? "Стоп" : "Слушать"; $("play").querySelector("svg").innerHTML = p ? '<rect x="6" y="6" width="12" height="12" rx="1.5"/>' : '<path d="M7 5l12 7-12 7z"/>'; $("play").classList.toggle("stop", p); lock(p) }
+function stop(){ run++; if (synth) synth.cancel(); clearMarks(); setPlaying(false); $("pos").textContent = "" }
+
+async function playFrom(start){
+  const L = curList(); if (!L || !L.rows.length) return;
+  const my = ++run; setPlaying(true); if (synth) synth.cancel();
+  const n = L.rows.length;
+  let order = [...Array(n).keys()];
+  if (st.opt.shuf) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] } }
+  else order = order.slice(start).concat(order.slice(0, start));
+  do {
+    for (let p = 0; p < order.length; p++) {
+      const i = order[p], r = L.rows[i], el = $("r" + i);
+      if (my !== run || !el) return;
+      clearMarks(); el.classList.add("on"); el.scrollIntoView({block:"center", behavior:"smooth"});
+      $("pos").textContent = `${p + 1} / ${n}`;
+      const de = {t:r.de, l:"de"}, tr = {t:r.tr, l:"ru", k:"de", tr:1}, ru = {t:r.ru, l:"ru"};
+      const seq = st.opt.order === "ru-de" ? [ru, de, tr] : st.opt.order === "de" ? [de, tr] : [de, tr, ru];
+      for (let k = 0; k < st.opt.rep; k++) for (const s of seq) {
+        if (!s.t) continue;
+        const card = el.querySelector(`[data-k="${s.k || s.l}"]`);
+        card.classList.add("speaking"); if (s.l === "ru" && !s.tr) card.classList.add("peek");
+        $("status").textContent = s.tr ? "Произношение" : s.l === "de" ? "Немецкий" : "Перевод";
+        await speak(plain(s.t), s.l);
+        card.classList.remove("speaking");
+        if (my !== run) return;
+        await wait(st.opt.gap * 1000);
+        if (my !== run) return;
+      }
+    }
+    if (st.opt.shuf) order.sort(() => Math.random() - .5); else order = [...Array(n).keys()];
+  } while (st.opt.loop && my === run);
+  if (my === run) { stop(); $("status").textContent = "Готово" }
+}
+
+/* ---------- import ---------- */
+function normList(l){
+  const rows = (Array.isArray(l.rows) ? l.rows : []).map(r => ({de:String(r.de ?? "").trim(), tr:String(r.tr ?? "").replace(/[\[\]]/g, "").trim(), ru:String(r.ru ?? "").trim()})).filter(r => r.de);
+  return {id:String(l.id || l.name || Date.now()), name:String(l.name || "Без названия").slice(0, 80), updated:+l.updated || Date.now(), rows};
+}
+function importData(obj){
+  if (obj && obj.q === 1) obj = {lists:[{id:obj.i, name:obj.n, updated:obj.u, rows:(obj.r || []).map(a => ({de:a[0], ru:a[1] || "", tr:a[2] || ""}))}]};
+  const lists = Array.isArray(obj) ? obj : Array.isArray(obj.lists) ? obj.lists : obj.rows ? [obj] : [];
+  let added = 0, updated = 0, last = null;
+  for (const raw of lists) {
+    const l = normList(raw); if (!l.rows.length) continue;
+    const i = st.lists.findIndex(x => x.id === l.id || x.name === l.name);
+    if (i >= 0) { st.lists[i] = l; updated++ } else { st.lists.push(l); added++ }
+    last = l.id;
+  }
+  if (!last) { toast("В файле не нашлось списков"); return }
+  st.lists = st.lists.filter(l => l.id !== "demo" || lists.some(x => x.id === "demo"));
+  st.cur = last; save(); stop(); render(); renderLists();
+  toast(`Новых списков: ${added}, обновлено: ${updated}`);
+}
+async function fromHash(){
+  const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)/); if (!m) return;
+  history.replaceState(null, "", location.pathname);
+  try {
+    const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    const bin = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), c => c.charCodeAt(0));
+    const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    importData(JSON.parse(txt));
+  } catch(e) { toast("Не удалось прочитать QR-код") }
+}
+$("file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { importData(JSON.parse(await f.text())) } catch(err) { toast("Это не файл со списками") }
+};
+
+/* ---------- events ---------- */
+$("play").onclick = () => playing ? stop() : playFrom(0);
+$("rows").addEventListener("click", async e => {
+  const c = e.target.closest(".rows .c"); if (!c) return;
+  const i = +c.dataset.i, L = curList();
+  if (playing) { stop(); playFrom(i); return }
+  stop(); const my = run;
+  c.closest(".row").classList.add("on"); c.classList.add("speaking"); if (c.dataset.k === "ru") c.classList.add("peek");
+  await speak(plain(L.rows[i][c.dataset.k]), c.dataset.k);
+  if (my === run) clearMarks();
+});
+const toggles = {hide:"hide", loop:"loop", shuf:"shuf"};
+for (const id in toggles) $(id).onclick = () => { st.opt[toggles[id]] = !st.opt[toggles[id]]; save(); syncControls(); render() };
+$("openLists").onclick = () => { renderLists(); $("listsSheet").hidden = false };
+$("openSet").onclick = () => { fillVoices(); $("setSheet").hidden = false };
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s || e.target.closest("[data-close]")) s.hidden = true }));
+$("listItems").addEventListener("click", e => {
+  const p = e.target.closest("[data-pick]"), d = e.target.closest("[data-delete]");
+  if (p) { stop(); st.cur = p.dataset.pick; save(); render(); $("listsSheet").hidden = true; scrollTo(0, 0) }
+  if (d) {
+    const l = st.lists.find(x => x.id === d.dataset.delete);
+    if (d.dataset.armed) { st.lists = st.lists.filter(x => x !== l); if (st.cur === l.id) st.cur = st.lists[0]?.id; save(); stop(); render(); renderLists() }
+    else { d.dataset.armed = 1; d.classList.add("armed"); d.title = "Нажмите ещё раз, чтобы удалить"; toast(`Нажмите ещё раз, чтобы удалить «${l.name}»`) }
+  }
+});
+document.querySelectorAll("#order button").forEach(b => b.onclick = () => { st.opt.order = b.dataset.v; save(); syncControls() });
+for (const [id, key, num] of [["rate", "rate", 1], ["pitch", "pitch", 1], ["gap", "gap", 1], ["rep", "rep", 1], ["vde", "vde", 0], ["vru", "vru", 0]])
+  $(id).addEventListener(id === "vde" || id === "vru" || id === "rep" ? "change" : "input", e => { st.opt[key] = num ? +e.target.value : e.target.value; save(); syncControls() });
+document.querySelectorAll("[data-test]").forEach(b => b.onclick = () => { stop(); speak(b.dataset.test === "de" ? "Guten Morgen, wie geht es dir?" : "Доброе утро, как дела?", b.dataset.test) });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && playing) lock(true) });
+window.addEventListener("hashchange", fromHash);
+
+/* ---------- start ---------- */
+syncControls(); render(); fromHash();
+if (synth) { fillVoices(); synth.onvoiceschanged = fillVoices }
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
