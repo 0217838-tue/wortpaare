@@ -217,7 +217,7 @@ function render(){
   }).join("");
 }
 function renderLists(){
-  const ls = [...st.lists].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  const ls = [...st.lists].sort((a, b) => a.name.localeCompare(b.name, "ru", {numeric:true}));
   $("listItems").innerHTML = ls.length ? ls.map(l => `<div class="litem"><button class="pick${l.id === st.cur ? " cur" : ""}" data-pick="${esc(l.id)}"><b>${esc(l.name)}</b><small>${l.rows.length} строк${l.updated ? " · " + new Date(l.updated).toLocaleDateString("ru-RU") : ""}</small></button><button class="del" data-delete="${esc(l.id)}" aria-label="Удалить список"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join("") : '<p class="help">Пока нет ни одного списка.</p>';
 }
 function syncControls(){
@@ -304,7 +304,7 @@ async function playFrom(start){
 
 /* ---------- import ---------- */
 function normList(l){
-  const rows = (Array.isArray(l.rows) ? l.rows : []).map(r => ({de:String(r.de ?? "").trim(), tr:String(r.tr ?? "").replace(/[\[\]]/g, "").trim(), ru:String(r.ru ?? "").trim()})).filter(r => r.de);
+  const rows = (Array.isArray(l.rows) ? l.rows : []).map(r => Array.isArray(r) ? {de:r[0], ru:r[1], tr:r[2]} : r).map(r => ({de:String(r.de ?? "").trim(), tr:String(r.tr ?? "").replace(/[\[\]]/g, "").trim(), ru:String(r.ru ?? "").trim()})).filter(r => r.de);
   return {id:String(l.id || l.name || Date.now()), name:String(l.name || "Без названия").slice(0, 80), updated:+l.updated || Date.now(), rows};
 }
 function importData(obj){
@@ -337,6 +337,26 @@ $("file").onchange = async e => {
   try { importData(JSON.parse(await f.text())) } catch(err) { toast("Это не файл со списками") }
 };
 
+/* ---------- lists built into the app (lists.json) ---------- */
+async function syncBundled(){
+  let data;
+  try { const r = await fetch("lists.json", {cache:"no-cache"}); if (!r.ok) return; data = await r.json() } catch(e) { return }
+  const del = new Set(st.deleted || []);
+  let added = 0, updated = 0;
+  for (const raw of (data.lists || [])) {
+    const l = normList(raw); if (!l.rows.length || del.has(l.id)) continue;
+    const i = st.lists.findIndex(x => x.id === l.id);
+    if (i < 0) { st.lists.push(l); added++ }
+    else if ((l.updated || 0) > (st.lists[i].updated || 0)) { st.lists[i] = l; updated++ }
+  }
+  if (!added && !updated) return;
+  const hadDemo = st.lists.some(x => x.id === "demo");
+  st.lists = st.lists.filter(x => x.id !== "demo");
+  if (hadDemo || !st.lists.some(x => x.id === st.cur)) st.cur = [...st.lists].sort((a, b) => a.name.localeCompare(b.name, "ru", {numeric:true}))[0]?.id;
+  save(); if (!playing) render();
+  toast(added ? `Добавлено списков: ${added}` + (updated ? `, обновлено: ${updated}` : "") : `Обновлено списков: ${updated}`);
+}
+
 /* ---------- events ---------- */
 $("play").onclick = () => playing ? stop() : playFrom(0);
 $("rows").addEventListener("click", async e => {
@@ -358,7 +378,7 @@ $("listItems").addEventListener("click", e => {
   if (p) { stop(); st.cur = p.dataset.pick; save(); render(); $("listsSheet").hidden = true; scrollTo(0, 0) }
   if (d) {
     const l = st.lists.find(x => x.id === d.dataset.delete);
-    if (d.dataset.armed) { st.lists = st.lists.filter(x => x !== l); if (st.cur === l.id) st.cur = st.lists[0]?.id; save(); stop(); render(); renderLists() }
+    if (d.dataset.armed) { st.lists = st.lists.filter(x => x !== l); st.deleted = [...new Set([...(st.deleted || []), l.id])]; if (st.cur === l.id) st.cur = st.lists[0]?.id; save(); stop(); render(); renderLists() }
     else { d.dataset.armed = 1; d.classList.add("armed"); d.title = "Нажмите ещё раз, чтобы удалить"; toast(`Нажмите ещё раз, чтобы удалить «${l.name}»`) }
   }
 });
@@ -370,7 +390,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("hashchange", fromHash);
 
 /* ---------- start ---------- */
-syncControls(); render(); fromHash();
+syncControls(); render(); fromHash().then(syncBundled);
 if (synth) { fillVoices(); synth.onvoiceschanged = fillVoices }
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
