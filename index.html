@@ -102,6 +102,36 @@ main{padding:16px 12px calc(160px + env(safe-area-inset-bottom))}
 .tin{display:block;width:100%;margin-top:8px;background:#0e1115;border:1px solid #343a42;border-radius:9px;color:#fff;padding:11px 12px;font-size:16px;font-family:inherit;resize:vertical}
 .tin:focus{outline:2px solid var(--lime);border-color:var(--lime)}
 .hint{font-size:13px;color:var(--dim);margin:8px 2px 0}
+/* training */
+.train{position:fixed;inset:0;z-index:12;overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(20px + env(safe-area-inset-bottom));
+background:radial-gradient(ellipse at 50% 0%,#1c2128 0%,#0b0d10 60%,#060708 100%)}
+.ttop{display:flex;align-items:center;gap:12px}
+.tt{flex:1}.tt small{display:block;color:var(--dim);font-size:12.5px}.tt b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar{height:6px;border-radius:3px;background:#262c33;margin:14px 0 6px;overflow:hidden}.tbar i{display:block;height:100%;width:0;background:var(--lime);box-shadow:0 0 10px rgba(155,226,45,.5);transition:width .3s}
+.tstat{margin:0 0 12px;font-size:13px;color:var(--dim)}
+.tcard,.tres{border:1.5px solid #4a4f55;border-radius:16px;padding:18px 16px;background:rgba(18,21,25,.85);box-shadow:0 0 30px rgba(0,0,0,.5)}
+.tde{font-size:24px;font-weight:700;line-height:1.3}
+.tde .w,.theard .w{cursor:pointer;border-radius:5px;padding:0 2px}
+.tde .w.ok{color:var(--lime)}.tde .w.bad{color:#ff6b6b;text-decoration:underline wavy rgba(255,107,107,.6);text-underline-offset:5px}
+.ttr{margin-top:8px;font-size:16px;color:#c8f08a}
+.tru{margin-top:10px;font-size:16px;color:var(--muted)}
+.tres{margin-top:12px}.tres small{color:var(--dim);font-size:12.5px}
+.theard{margin-top:4px;font-size:18px;color:var(--txt);min-height:26px}
+.tscore{margin-top:10px;display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px;border:1px solid}
+.tscore.good{color:var(--lime);border-color:rgba(155,226,45,.55);background:rgba(155,226,45,.08)}
+.tscore.mid{color:#f5b942;border-color:rgba(245,185,66,.55);background:rgba(245,185,66,.08)}
+.tscore.low{color:#ff8a8a;border-color:#6b2c31;background:#3a1f22}
+.thint{margin:10px 0 0;font-size:14px;color:#d6dbe0;line-height:1.5}
+.tbtns{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:18px}
+.chip.big{width:auto;height:56px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;padding:0 10px}
+.mic{width:92px;height:92px;border-radius:50%;border:0;background:var(--lime);color:#0b0d10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:12.5px;box-shadow:0 0 24px rgba(155,226,45,.35)}
+.mic.on{background:#ff6b6b;color:#fff;box-shadow:0 0 0 8px rgba(255,107,107,.18),0 0 30px rgba(255,107,107,.5);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,107,107,.08),0 0 30px rgba(255,107,107,.5)}}
+.mic:disabled{opacity:.4}
+.topts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:18px;font-size:14px;color:#c9ced4}
+.topts input{accent-color:var(--lime);width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.link{background:none;border:0;color:var(--dim);text-decoration:underline;font-size:13.5px;margin-left:auto;padding:8px 0}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
 .toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:var(--lime);color:#0b0d10;font-weight:700;padding:10px 16px;border-radius:10px;max-width:90vw;text-align:center}
 @media(min-width:700px){header,main{max-width:860px;margin:0 auto}h1{font-size:34px}.c .w{font-size:19px}.panel{max-width:600px;margin:0 auto;border-radius:16px;border-bottom:1px solid var(--line2)}.sheet{align-items:center;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.c{transition:none}}
@@ -111,7 +141,8 @@ main{padding:16px 12px calc(160px + env(safe-area-inset-bottom))}
 <header>
   <div class="top">
     <h1>DEUTSCH <span>OFFLINE</span></h1>
-    <button class="gear" id="openSet" aria-label="Настройки голоса"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <div style="display:flex;gap:8px"><button class="gear" id="openTrain" aria-label="Тренировка произношения" title="Тренировка произношения"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+    <button class="gear" id="openSet" aria-label="Настройки голоса"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
   </div>
   <button class="listsel" id="openLists" aria-label="Выбрать список">
     <span class="t"><small>Список</small><b id="curName">Списки</b></span>
@@ -170,6 +201,32 @@ main{padding:16px 12px calc(160px + env(safe-area-inset-bottom))}
     <select id="rep"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
     <div class="note"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z"/></svg><div><b>Без интернета и мягким женским голосом:</b> Настройки Android → Специальные возможности (или Система → Язык и ввод) → Синтез речи → Google → ⚙ → Установка голосовых данных → <b>Немецкий</b> и <b>Русский</b> → скачать. Там же выберите женский голос (обычно «Голос II» или «III»), затем нажмите «Проверить».</div></div>
   </div>
+</div>
+<div class="train" id="train" hidden>
+  <div class="ttop">
+    <button class="close" id="closeTrain" aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="tt"><small>Тренировка произношения</small><b id="tList"></b></div>
+    <span class="pill" id="tPos"></span>
+  </div>
+  <div class="tbar"><i id="tProg"></i></div>
+  <p class="tstat" id="tStat"></p>
+  <section class="tcard">
+    <div class="tde" id="tDe" lang="de"></div>
+    <div class="ttr" id="tTr"></div>
+    <div class="tru" id="tRu" lang="ru"></div>
+  </section>
+  <section class="tres" id="tRes" hidden>
+    <small>Вы сказали</small>
+    <div class="theard" id="tHeard"></div>
+    <div class="tscore" id="tScore"></div>
+    <p class="thint" id="tHint"></p>
+  </section>
+  <div class="tbtns">
+    <button class="chip big" id="tListen" aria-label="Послушать"><svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M7 5l12 7-12 7z"/></svg><span>Послушать</span></button>
+    <button class="mic" id="tMic" aria-label="Повторить в микрофон"><svg class="i" style="width:34px;height:34px" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span id="tMicL">Повторить</span></button>
+    <button class="chip big" id="tNext" aria-label="Следующая фраза"><span>Дальше</span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="topts"><label><input type="checkbox" id="tHard"> сначала трудные</label><label><input type="checkbox" id="tSlow"> медленно</label><button class="link" id="tReset">сбросить прогресс</button></div>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -388,6 +445,103 @@ for (const [id, key, num] of [["rate", "rate", 1], ["pitch", "pitch", 1], ["gap"
 document.querySelectorAll("[data-test]").forEach(b => b.onclick = () => { stop(); speak(b.dataset.test === "de" ? "Guten Morgen, wie geht es dir?" : "Доброе утро, как дела?", b.dataset.test) });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && playing) lock(true) });
 window.addEventListener("hashchange", fromHash);
+
+/* ---------- pronunciation training ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const NUM = {"0":"null","1":"eins","2":"zwei","3":"drei","4":"vier","5":"fünf","6":"sechs","7":"sieben","8":"acht","9":"neun","10":"zehn","11":"elf","12":"zwölf","13":"dreizehn","14":"vierzehn","15":"fünfzehn","16":"sechzehn","17":"siebzehn","18":"achtzehn","19":"neunzehn","20":"zwanzig"};
+const norm = w => w.toLowerCase().replace(/[’']/g, "").replace(/ß/g, "ss").replace(/[^\p{L}\p{N}]/gu, "");
+const toks = s => plain(s).replace(/…|\.\.\./g, " ").split(/\s+/).map(w => ({raw:w, n:NUM[norm(w)] ? norm(NUM[norm(w)]) : norm(w)})).filter(t => t.n);
+function align(target, heard){   // LCS on normalized words -> which target words were heard
+  const a = target.map(t => t.n), b = heard.map(t => t.n), m = a.length, n = b.length;
+  const L = Array.from({length:m + 1}, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+  const okT = new Array(m).fill(false), okH = new Array(n).fill(false);
+  for (let i = 0, j = 0; i < m && j < n;) { if (a[i] === b[j]) { okT[i] = okH[j] = true; i++; j++ } else if (L[i+1][j] >= L[i][j+1]) i++; else j++ }
+  return {okT, okH, score:m ? L[0][0] / m : 0};
+}
+let tr = {order:[], pos:0, rec:null, listening:false, best:null};
+const prog = () => { st.prog = st.prog || {}; return st.prog };
+const pkey = (L, i) => L.id + "|" + plain(L.rows[i].de);
+function trainOrder(){
+  const L = curList(); if (!L) return [];
+  let idx = L.rows.map((_, i) => i);
+  if ($("tHard").checked) { const p = prog(); const rank = k => { const e = p[pkey(L, k)]; return !e ? 1 : e.best >= 1 ? 2 : e.best }; idx.sort((x, y) => rank(x) - rank(y)) }
+  return idx;
+}
+function trainStats(){
+  const L = curList(), p = prog(); let done = 0;
+  L.rows.forEach((_, i) => { if ((p[pkey(L, i)] || {}).best === 1) done++ });
+  $("tProg").style.width = (L.rows.length ? done / L.rows.length * 100 : 0) + "%";
+  $("tStat").textContent = `Освоено ${done} из ${L.rows.length}`;
+}
+function trainShow(){
+  const L = curList(); if (!L || !L.rows.length) return;
+  const i = tr.order[tr.pos], r = L.rows[i];
+  $("tList").textContent = L.name; $("tPos").textContent = `${tr.pos + 1} / ${tr.order.length}`;
+  const t = toks(r.de);
+  $("tDe").innerHTML = t.map((w, k) => `<span class="w" data-k="${k}">${esc(w.raw)}</span>`).join(" ");
+  $("tTr").textContent = r.tr ? `[${r.tr}]` : ""; $("tRu").innerHTML = fmt(r.ru, "red");
+  $("tRes").hidden = true; tr.best = null; trainStats();
+}
+function trainOpen(){
+  const L = curList(); if (!L || !L.rows.length) { toast("Сначала выберите список"); return }
+  stop(); tr.order = trainOrder(); tr.pos = 0; $("train").hidden = false; trainShow();
+  if (!SR) { $("tMic").disabled = true; $("tMicL").textContent = "Нет"; toast("Распознавание речи работает только в Chrome") }
+}
+const tSpeak = (text) => { stop(); const keep = st.opt.rate; if ($("tSlow").checked) st.opt.rate = Math.min(keep, 0.7); const p = speak(text, "de"); st.opt.rate = keep; return p };
+function hintFor(L, i, okT, t){
+  const bad = t.filter((_, k) => !okT[k]).map(w => w.raw);
+  if (!bad.length) return "Отлично! Все слова распознаны. Нажмите «Дальше».";
+  return `Не распознано: <b>${bad.map(esc).join(", ")}</b>. Нажмите на красное слово, чтобы послушать его медленно, и повторите фразу ещё раз.`;
+}
+function trainResult(alts){
+  const L = curList(), i = tr.order[tr.pos], t = toks(L.rows[i].de);
+  let best = null;
+  for (const a of alts) { const h = toks(a), r = align(t, h); if (!best || r.score > best.score) best = {...r, text:a, h} }
+  if (!best) { $("tRes").hidden = false; $("tHeard").textContent = "—"; $("tScore").className = "tscore low"; $("tScore").textContent = "Ничего не услышал"; $("tHint").textContent = "Говорите громче и ближе к микрофону."; return }
+  $("tDe").querySelectorAll(".w").forEach((el, k) => { el.classList.toggle("ok", best.okT[k]); el.classList.toggle("bad", !best.okT[k]) });
+  $("tHeard").innerHTML = best.h.map((w, k) => `<span class="w" style="color:${best.okH[k] ? "var(--txt)" : "#ff8a8a"}">${esc(w.raw)}</span>`).join(" ");
+  const pct = Math.round(best.score * 100);
+  $("tScore").className = "tscore " + (pct === 100 ? "good" : pct >= 60 ? "mid" : "low");
+  $("tScore").textContent = pct === 100 ? "✓ 100% — правильно" : `${pct}% слов распознано`;
+  $("tHint").innerHTML = hintFor(L, i, best.okT, t); $("tRes").hidden = false;
+  const p = prog(), k = pkey(L, i), e = p[k] || {best:0, tries:0};
+  e.tries++; e.best = Math.max(e.best || 0, best.score); p[k] = e; save(); trainStats();
+}
+function trainListen(){
+  if (!SR) return;
+  if (tr.listening) { try { tr.rec.stop() } catch(e) {} return }
+  if (synth) synth.cancel();
+  const rec = new SR(); tr.rec = rec;
+  rec.lang = "de-DE"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  let finalAlts = null;
+  rec.onstart = () => { tr.listening = true; $("tMic").classList.add("on"); $("tMicL").textContent = "Слушаю…"; $("tRes").hidden = false; $("tHeard").textContent = "…"; $("tScore").textContent = ""; $("tScore").className = "tscore"; $("tHint").textContent = "" };
+  rec.onresult = e => {
+    const r = e.results[e.results.length - 1];
+    if (r.isFinal) finalAlts = Array.from(r).map(a => a.transcript);
+    else $("tHeard").textContent = Array.from(e.results).map(x => x[0].transcript).join(" ");
+  };
+  rec.onerror = e => {
+    const m = {"not-allowed":"Нет доступа к микрофону: разрешите его в настройках Chrome для этого сайта.","service-not-allowed":"Нет доступа к микрофону.","network":"Для распознавания нужен интернет или офлайн-пакет немецкого языка в настройках Google.","no-speech":"Ничего не услышал. Нажмите микрофон и говорите сразу.","audio-capture":"Микрофон не найден.","language-not-supported":"Немецкий язык распознавания не установлен на телефоне."}[e.error];
+    if (m) { $("tRes").hidden = false; $("tHeard").textContent = "—"; $("tScore").className = "tscore low"; $("tScore").textContent = "Ошибка"; $("tHint").textContent = m }
+  };
+  rec.onend = () => { tr.listening = false; $("tMic").classList.remove("on"); $("tMicL").textContent = "Повторить"; if (finalAlts) trainResult(finalAlts) };
+  try { rec.start() } catch(e) { toast("Не удалось включить микрофон") }
+}
+$("openTrain").onclick = trainOpen;
+$("closeTrain").onclick = () => { try { tr.rec && tr.rec.abort() } catch(e) {} if (synth) synth.cancel(); $("train").hidden = true };
+$("tListen").onclick = () => { const L = curList(); tSpeak(plain(L.rows[tr.order[tr.pos]].de)) };
+$("tMic").onclick = trainListen;
+$("tNext").onclick = () => { try { tr.rec && tr.rec.abort() } catch(e) {} tr.pos = (tr.pos + 1) % tr.order.length; if (tr.pos === 0) tr.order = trainOrder(); trainShow(); tSpeak(plain(curList().rows[tr.order[tr.pos]].de)) };
+$("tDe").addEventListener("click", e => { const w = e.target.closest(".w"); if (w) { stop(); const keep = st.opt.rate; st.opt.rate = 0.6; speak(w.textContent.replace(/[^\p{L}\p{N}' -]/gu, ""), "de"); st.opt.rate = keep } });
+$("tHard").onchange = () => { st.opt.tHard = $("tHard").checked; save(); tr.order = trainOrder(); tr.pos = 0; trainShow() };
+$("tSlow").onchange = () => { st.opt.tSlow = $("tSlow").checked; save() };
+$("tHard").checked = !!st.opt.tHard; $("tSlow").checked = !!st.opt.tSlow;
+let resetArmed = false;
+$("tReset").onclick = () => {
+  if (!resetArmed) { resetArmed = true; $("tReset").textContent = "точно сбросить?"; setTimeout(() => { resetArmed = false; $("tReset").textContent = "сбросить прогресс" }, 3000); return }
+  const L = curList(), p = prog(); Object.keys(p).forEach(k => { if (k.startsWith(L.id + "|")) delete p[k] }); save(); resetArmed = false; $("tReset").textContent = "сбросить прогресс"; trainShow(); toast("Прогресс списка сброшен");
+};
 
 /* ---------- start ---------- */
 syncControls(); render(); fromHash().then(syncBundled);
