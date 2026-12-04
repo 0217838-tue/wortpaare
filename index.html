@@ -105,10 +105,11 @@ main{padding:16px 12px calc(160px + env(safe-area-inset-bottom))}
 /* training */
 .train{position:fixed;inset:0;z-index:12;overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(20px + env(safe-area-inset-bottom));
 background:radial-gradient(ellipse at 50% 0%,#1c2128 0%,#0b0d10 60%,#060708 100%)}
+.train>*{max-width:860px;margin-left:auto;margin-right:auto}
 .ttop{display:flex;align-items:center;gap:12px}
 .tt{flex:1}.tt small{display:block;color:var(--dim);font-size:12.5px}.tt b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbar{height:6px;border-radius:3px;background:#262c33;margin:14px 0 6px;overflow:hidden}.tbar i{display:block;height:100%;width:0;background:var(--lime);box-shadow:0 0 10px rgba(155,226,45,.5);transition:width .3s}
-.tstat{margin:0 0 12px;font-size:13px;color:var(--dim)}
+.tbar{height:6px;border-radius:3px;background:#262c33;margin:14px auto 6px;overflow:hidden}.tbar i{display:block;height:100%;width:0;background:var(--lime);box-shadow:0 0 10px rgba(155,226,45,.5);transition:width .3s}
+.tstat{margin:0 auto 12px;font-size:13px;color:var(--dim)}
 .tcard,.tres{border:1.5px solid #4a4f55;border-radius:16px;padding:18px 16px;background:rgba(18,21,25,.85);box-shadow:0 0 30px rgba(0,0,0,.5)}
 .tde{font-size:24px;font-weight:700;line-height:1.3}
 .tde .w,.theard .w{cursor:pointer;border-radius:5px;padding:0 2px}
